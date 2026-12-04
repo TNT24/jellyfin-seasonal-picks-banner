@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seasonal Picks Banner</title>
+</head>
+<body>
+    <div data-role="page" class="page type-interior pluginConfigurationPage seasonalPicksBannerConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox,emby-linkbutton,emby-radio">
+        <style>
+            .mdl-radio {
+                box-sizing: border-box;
+                display: inline-block;
+                line-height: 24px;
+                margin: 0;
+                position: relative;
+            }
+
+            .radio-label-block {
+                align-items: center;
+                display: flex;
+                margin-bottom: 0.5em;
+                margin-top: 0.5em;
+            }
+
+            .mdl-radio__button {
+                appearance: none;
+                border: none;
+                height: 1px;
+                line-height: 24px;
+                margin: 0;
+                opacity: 0;
+                padding: 0;
+                position: absolute;
+                width: 1px;
+            }
+
+            .mdl-radio__circles {
+                border-radius: 50%;
+                cursor: pointer;
+                height: 1.08em;
+                position: relative;
+                width: 1.08em;
+            }
+
+            [dir="ltr"] .mdl-radio__circles {
+                margin-right: 0.54em;
+            }
+
+            [dir="rtl"] .mdl-radio__circles {
+                margin-left: 0.54em;
+            }
+
+            .mdl-radio__circles svg {
+                height: 100%;
+                overflow: visible;
+                position: absolute;
+                top: 0;
+                width: 100%;
+                z-index: 1;
+            }
+
+            [dir="ltr"] .mdl-radio__circles svg {
+                left: 0;
+            }
+
+            [dir="rtl"] .mdl-radio__circles svg {
+                right: 0;
+            }
+
+            .mdl-radio__button:disabled + .mdl-radio__circles {
+                cursor: auto;
+            }
+
+            .mdl-radio__button:disabled + .mdl-radio__circles .mdl-radio__outer-circle {
+                color: rgba(0, 0, 0, 0.26);
+            }
+
+            .mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__outer-circle {
+                color: rgb(0, 164, 220);
+            }
+
+            .mdl-radio__inner-circle {
+                transform: scale(0);
+                transform-origin: 50% 50%;
+                transition-duration: 0.2s;
+                transition-property: transform, -webkit-transform;
+            }
+
+            .mdl-radio__button:checked + .mdl-radio__circles .mdl-radio__inner-circle {
+                transform: scale(1);
+            }
+
+            .mdl-radio__button:disabled + .mdl-radio__circles .mdl-radio__inner-circle {
+                color: rgba(0, 0, 0, 0.26);
+            }
+
+            .mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__inner-circle {
+                color: rgb(0, 164, 220);
+            }
+
+            .mdl-radio__focus-circle {
+                background: rgb(0, 164, 220);
+                border-radius: 50%;
+                box-sizing: border-box;
+                height: 100%;
+                left: 0;
+                margin: 0;
+                opacity: 0.26;
+                position: absolute;
+                top: 0;
+                transform: scale(0);
+                transition-duration: 0.2s;
+                transition-property: transform, -webkit-transform;
+                width: 100%;
+            }
+
+            .mdl-radio.show-focus .mdl-radio__button:focus + .mdl-radio__circles .mdl-radio__focus-circle {
+                transform: scale(1.75);
+            }
+
+            .mdl-radio__label {
+                cursor: pointer;
+            }
+
+            .mdl-radio__button:disabled + .mdl-radio__label {
+                color: rgba(0, 0, 0, 0.26);
+                cursor: auto;
+            }
+
+            .radio-label-block .fieldDescription {
+                margin-left: 1em;
+            }
+
+            .checkboxContainer .fieldDescription {
+                width: 100%;
+            }
+
+            .seasonalPicksBannerConfigurationForm hr {
+                border-color: #292929c2;
+            }
+
+        </style>
+
+        <div data-role="content">
+            <div class="content-primary">
+                <form class="seasonalPicksBannerConfigurationForm">
+                    <h1>Seasonal Picks Banner settings</h1>
+
+                    <hr />
+                    <h2>Mode</h2>
+                    <div class="inputContainer">
+                        <label class="radio-label-block mdl-radio show-focus">
+                            <input type="radio" is="emby-radio" id="FavouritesMode" name="mode" value="FavouritesMode" class="mdl-radio__button" />
+                            <div class="mdl-radio__circles">
+                                <svg>
+                                    <defs>
+                                        <clipPath id="cutoff-fav"><circle cx="50%" cy="50%" r="50%"></circle></clipPath>
+                                    </defs>
+                                    <circle class="mdl-radio__outer-circle" cx="50%" cy="50%" r="50%" fill="none" stroke="currentcolor" stroke-width="0.26em" clip-path="url(#cutoff-fav)"></circle>
+                                    <circle class="mdl-radio__inner-circle" cx="50%" cy="50%" r="25%" fill="currentcolor"></circle>
+                                </svg>
+                                <div class="mdl-radio__focus-circle"></div>
+                            </div>
+                            <span class="radioButtonLabel mdl-radio__label">Favourites</span>
+                            <div class="fieldDescription">Shows items from the specified user's favourites</div>
+                        </label>
+
+                        <label class="radio-label-block mdl-radio show-focus">
+                            <input type="radio" is="emby-radio" id="RandomMode" name="mode" value="RandomMode" class="mdl-radio__button" />
+                            <div class="mdl-radio__circles">
+                                <svg>
+                                    <defs>
+                                        <clipPath id="cutoff-rand"><circle cx="50%" cy="50%" r="50%"></circle></clipPath>
+                                    </defs>
+                                    <circle class="mdl-radio__outer-circle" cx="50%" cy="50%" r="50%" fill="none" stroke="currentcolor" stroke-width="0.26em" clip-path="url(#cutoff-rand)"></circle>
+                                    <circle class="mdl-radio__inner-circle" cx="50%" cy="50%" r="25%" fill="currentcolor"></circle>
+                                </svg>
+                                <div class="mdl-radio__focus-circle"></div>
+                            </div>
+                            <span class="radioButtonLabel mdl-radio__label">Random</span>
+                            <div class="fieldDescription">Shows a random selection of items from your library</div>
+                        </label>
+
+                        <label class="radio-label-block mdl-radio show-focus">
+                            <input type="radio" is="emby-radio" id="CollectionsMode" name="mode" value="CollectionsMode" class="mdl-radio__button" />
+                            <div class="mdl-radio__circles">
+                                <svg>
+                                    <defs>
+                                        <clipPath id="cutoff-col"><circle cx="50%" cy="50%" r="50%"></circle></clipPath>
+                                    </defs>
+                                    <circle class="mdl-radio__outer-circle" cx="50%" cy="50%" r="50%" fill="none" stroke="currentcolor" stroke-width="0.26em" clip-path="url(#cutoff-col)"></circle>
+                                    <circle class="mdl-radio__inner-circle" cx="50%" cy="50%" r="25%" fill="currentcolor"></circle>
+                                </svg>
+                                <div class="mdl-radio__focus-circle"></div>
+                            </div>
+                            <span class="radioButtonLabel mdl-radio__label">Collections</span>
+                            <div class="fieldDescription">Shows items from the specified collections</div>
+                        </label>
+
+                        <label class="radio-label-block mdl-radio show-focus">
+                            <input type="radio" is="emby-radio" id="NewMode" name="mode" value="NewMode" class="mdl-radio__button" />
+                            <div class="mdl-radio__circles">
+                                <svg>
+                                    <defs>
+                                        <clipPath id="cutoff-new"><circle cx="50%" cy="50%" r="50%"></circle></clipPath>
+                                    </defs>
+                                    <circle class="mdl-radio__outer-circle" cx="50%" cy="50%" r="50%" fill="none" stroke="currentcolor" stroke-width="0.26em" clip-path="url(#cutoff-new)"></circle>
+                                    <circle class="mdl-radio__inner-circle" cx="50%" cy="50%" r="25%" fill="currentcolor"></circle>
+                                </svg>
+                                <div class="mdl-radio__focus-circle"></div>
+                            </div>
+                            <span class="radioButtonLabel mdl-radio__label">New</span>
+                            <div class="fieldDescription">Shows only movies and shows with episodes that premiered recently</div>
+                        </label>
+
+                        <label class="radio-label-block mdl-radio show-focus">
+                            <input type="radio" is="emby-radio" id="SeasonalPicksMode" name="mode" value="SeasonalPicksMode" class="mdl-radio__button" />
+                            <div class="mdl-radio__circles">
+                                <svg>
+                                    <defs>
+                                        <clipPath id="cutoff-sp"><circle cx="50%" cy="50%" r="50%"></circle></clipPath>
+                                    </defs>
+                                    <circle class="mdl-radio__outer-circle" cx="50%" cy="50%" r="50%" fill="none" stroke="currentcolor" stroke-width="0.26em" clip-path="url(#cutoff-sp)"></circle>
+                                    <circle class="mdl-radio__inner-circle" cx="50%" cy="50%" r="25%" fill="currentcolor"></circle>
+                                </svg>
+                                <div class="mdl-radio__focus-circle"></div>
+                            </div>
+                            <span class="radioButtonLabel mdl-radio__label">Seasonal Picks</span>
+                            <div class="fieldDescription">Shows the Editor's Choice collection from the Seasonal Picks plugin</div>
+                        </label>
+                    </div>
+
+                    <div id="SeasonalPicks-container" style="display:none;">
+                        <p class="fieldDescription">New titles, titles nobody has watched, and titles for the season that's on, chosen by Seasonal Picks. The collection is found automatically, even when it's hidden.</p>
+                        <p id="SeasonalPicksStatus" class="fieldDescription">Checking for the Seasonal Picks collection…</p>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="ShowSeasonalPicksBadges" name="ShowSeasonalPicksBadges" />
+                                <span class="checkboxLabel">Show why each title was picked</span>
+                            </label>
+                            <div class="fieldDescription">Labels such as "New season", "New release" or "Christmas pick". Needs a Seasonal Picks version that shares its reasons; otherwise no labels are shown.</div>
+                        </div>
+                        <p class="fieldDescription">If the collection is missing, or a viewer can't see any of its titles (for example a child's account), the banner shows a random selection instead. The rating filters below don't apply to this mode, because Seasonal Picks has its own.</p>
+                    </div>
+
+                    <div id="EditorUserId-container" class="selectContainer" style="display:none;">
+                        <label class="selectLabel" for="EditorUserId">User's favourites list</label>
+                        <select is="emby-select" id="EditorUserId" name="EditorUserId" class="emby-select-withcolor emby-select">
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+
+                    <div id="NewTimeLimit-container" class="selectContainer" style="display:none;">
+                        <label class="selectLabel" for="NewTimeLimitSelect">Show items released in the last:</label>
+                        <select is="emby-select" id="NewTimeLimitSelect" name="NewTimeLimit" class="emby-select-withcolor emby-select">
+                            <option value="1month">1 month</option>
+                            <option value="2month">2 months</option>
+                            <option value="6month">6 months</option>
+                            <option value="1year">1 year</option>
+                            <option value="2year">2 years</option>
+                            <option value="5year">5 years</option>
+                        </select>
+                    </div>
+
+                    <div id="CollectionsList-container" style="display:none;">
+                        <h3 class="checkboxListLabel">Show items from these collections:</h3>
+                        <div id="CollectionsList" class="checkboxList"></div>
+                        <p>One collection will be shown at a time across the slider. If multiple are checked below, one of them will be randomly chosen each time it loads.</p>
+                    </div>
+
+                    <hr />
+                    <h2>Autoplay</h2>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="EnableAutoplay" name="EnableAutoplay" />
+                            <span class="checkboxLabel">Enable autoplay</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowAutoplayButton" name="ShowAutoplayButton" />
+                            <span class="checkboxLabel">Show autoplay button</span>
+                        </label>
+                        <div class="fieldDescription">Show the play/pause control when autoplay is enabled.</div>
+                    </div>
+
+                    <div id="AutoplayInterval-container" class="inputContainer" style="display:none;">
+                        <label class="inputLabel inputLabelUnfocused" for="AutoplayInterval">Autoplay interval</label>
+                        <input is="emby-input" type="number" id="AutoplayInterval" name="AutoplayInterval" min="1" step="1" />
+                        <div class="fieldDescription">How often, in seconds, the slider moves to the next item. Default is 10 seconds.</div>
+                    </div>
+
+                    <hr />
+                    <h2>Filtering</h2>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="RandomMediaCount">Maximum items shown</label>
+                        <input is="emby-input" type="number" id="RandomMediaCount" name="RandomMediaCount" min="1" />
+                        <div class="fieldDescription">This sets how many items to show in the banner, whether random or from the favourites list. Set to a massive number if you want to show all of your favourited items.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MinimumRating">Minimum community rating</label>
+                        <input is="emby-input" type="number" id="MinimumRating" name="MinimumRating" min="0" max="10" step="0.1" />
+                        <div class="fieldDescription">Only show shows or films that have a community rating at least this number (0.0 to 10.0). Set to 0 to ignore rating.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MinimumCriticRating">Minimum critic rating</label>
+                        <input is="emby-input" type="number" id="MinimumCriticRating" name="MinimumCriticRating" min="0" max="100" step="1" />
+                        <div class="fieldDescription">Only show shows or films that have a critic rating at least this number (0 to 100). Set to 0 to ignore rating.</div>
+                    </div>
+
+                    <div id="MaximumParentRating-container" class="selectContainer">
+                        <label class="selectLabel" for="MaximumParentRating">Maximum parental rating</label>
+                        <select is="emby-select" id="MaximumParentRating" name="MaximumParentRating" class="emby-select-withcolor emby-select">
+                            <option value="-2">User profile</option>
+                        </select>
+                        <div class="fieldDescription">Items with a parental rating higher than this will not be shown. Set to 'User profile' to limit to a user's specific parental access controls (default).</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowPlayed" name="ShowPlayed" />
+                            <span class="checkboxLabel">Show played items</span>
+                        </label>
+                    </div>
+
+                    <h3 class="checkboxListLabel">Limit to these libraries:</h3>
+                    <div id="LibraryList" class="checkboxList"></div>
+                    <div class="fieldDescription">Leave all unticked to use every library.</div>
+
+                    <hr />
+                    <h2>Buttons</h2>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowPlayButton" name="ShowPlayButton" />
+                            <span class="checkboxLabel">Show Play button</span>
+                        </label>
+                        <div class="fieldDescription">Starts playback straight away, resuming where the viewer left off. For series it plays the next episode to watch.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="PlayButtonText">Custom Play button text</label>
+                        <input is="emby-input" type="text" id="PlayButtonText" name="PlayButtonText" />
+                        <div class="fieldDescription">Change the default Play button text. Leave empty for default.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowInfoButton" name="ShowInfoButton" />
+                            <span class="checkboxLabel">Show More Info button</span>
+                        </label>
+                        <div class="fieldDescription">Opens the item's details page. Clicking anywhere else on the banner does the same.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowMuteButton" name="ShowMuteButton" />
+                            <span class="checkboxLabel">Show mute button on trailers</span>
+                        </label>
+                        <div class="fieldDescription">Lets viewers turn trailer sound on. Without it, trailers always play muted. Only appears while a trailer is playing.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowNavigationArrows" name="ShowNavigationArrows" />
+                            <span class="checkboxLabel">Show navigation arrows</span>
+                        </label>
+                        <div class="fieldDescription">Previous / next arrows in the top-right corner. Hidden on TVs, where the remote's left and right buttons change slides. The pause button is set under Autoplay.</div>
+                    </div>
+
+                    <hr />
+                    <h2>Display</h2>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="Heading">Banner heading</label>
+                        <input is="emby-input" type="text" id="Heading" name="Heading" />
+                        <div class="fieldDescription">Add a heading above the banner. Leave empty for no heading.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowRating" name="ShowRating" />
+                            <span class="checkboxLabel">Show community rating</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowDesc" name="ShowDesc" />
+                            <span class="checkboxLabel">Show description</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowMetadata" name="ShowMetadata" />
+                            <span class="checkboxLabel">Show details line</span>
+                        </label>
+                        <div class="fieldDescription">Shows year, age rating, runtime or season count, and genres under the title.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ShowNewSeasonBadge" name="ShowNewSeasonBadge" />
+                            <span class="checkboxLabel">Show "New Season Added" on shows</span>
+                        </label>
+                        <div class="fieldDescription">Labels a show when its newest season was added to the library recently. Shows with only one season don't count.</div>
+                    </div>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="NewSeasonDaysSelect">Counts as a new season for:</label>
+                        <select is="emby-select" id="NewSeasonDaysSelect" name="NewSeasonDays" class="emby-select-withcolor emby-select">
+                            <option value="7">1 week</option>
+                            <option value="14">2 weeks</option>
+                            <option value="30">30 days (Default)</option>
+                            <option value="60">60 days</option>
+                            <option value="90">90 days</option>
+                        </select>
+                    </div>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="BadgeStyleSelect">Label style:</label>
+                        <select is="emby-select" id="BadgeStyleSelect" name="BadgeStyle" class="emby-select-withcolor emby-select">
+                            <option value="netflix">Netflix style: accent bar and spaced capitals under the title (Default)</option>
+                            <option value="tag">Coloured tag above the title</option>
+                            <option value="pill">Frosted pill with an icon</option>
+                            <option value="ribbon">Ribbon in the banner's corner</option>
+                            <option value="inline">In the details line</option>
+                        </select>
+                        <div class="fieldDescription">How "New Season Added" and the Seasonal Picks reasons ("Christmas pick", "New release", …) look.</div>
+                    </div>
+
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="EnableKenBurns" name="EnableKenBurns" />
+                            <span class="checkboxLabel">Slow zoom on backdrops</span>
+                        </label>
+                        <div class="fieldDescription">Slowly zooms into the backdrop image of the current slide. Turned off automatically for users who prefer reduced motion.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="HideOnTvLayout" name="HideOnTvLayout" />
+                            <span class="checkboxLabel">Hide on TVs</span>
+                        </label>
+                        <div class="fieldDescription">When enabled, the banner will not be injected on TV interfaces.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="UseHeroLayout" name="UseHeroLayout" />
+                            <span class="checkboxLabel">Use Hero Display Style</span>
+                        </label>
+                        <div class="fieldDescription">Changes the banner layout to a hero-style display. Recommended banner height: Large or higher.</div>
+                    </div>
+
+                    <div id="HeroBackdropPosition-container" class="selectContainer">
+                        <label class="selectLabel" for="HeroBackdropPositionSelect">Image position:</label>
+                        <select is="emby-select" id="HeroBackdropPositionSelect" name="HeroBackdropPositionSelect" class="emby-select-withcolor emby-select">
+                            <option value="top">Top</option>
+                            <option value="upper">Upper quarter</option>
+                            <option value="center">Middle (Default)</option>
+                            <option value="lower">Lower quarter</option>
+                            <option value="bottom">Bottom</option>
+                        </select>
+                        <div class="fieldDescription">Which part of each backdrop stays in view when it's cropped to fit the banner. Upper quarter often keeps faces in frame.</div>
+                    </div>
+
+                    <div id="effect-container" class="selectContainer">
+                        <label class="selectLabel" for="TransitionEffectSelect">Transition Effect:</label>
+                        <select is="emby-select" id="TransitionEffectSelect" name="TransitionEffectSelect" class="emby-select-withcolor emby-select">
+                            <option value="loop">Slide (Default)</option>
+                            <option value="fade">Fade</option>
+                        </select>
+                    </div>
+
+                    <div id="BannerHeight-container" class="selectContainer">
+                        <label class="selectLabel" for="BannerHeightSelect">Height of banner (desktop):</label>
+                        <select is="emby-select" id="BannerHeightSelect" name="BannerHeight" class="emby-select-withcolor emby-select">
+                            <option value="360">Slim (Default)</option>
+                            <option value="400">Thick</option>
+                            <option value="500">Large</option>
+                            <option value="600">Huge</option>
+                            <option value="-1">Auto (scales with screen size)</option>
+                        </select>
+                        <div class="fieldDescription">Fixed sizes are in pixels, so they look thinner on large or 4K screens. Auto sizes the banner relative to the screen height, which is recommended for 4K.</div>
+                    </div>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="BannerHeightMobileSelect">Height of banner (phones and tablets):</label>
+                        <select is="emby-select" id="BannerHeightMobileSelect" name="BannerHeightMobile" class="emby-select-withcolor emby-select">
+                            <option value="0">Same as desktop (Default)</option>
+                            <option value="250">Compact</option>
+                            <option value="300">Short</option>
+                            <option value="360">Slim</option>
+                            <option value="400">Thick</option>
+                            <option value="500">Large</option>
+                            <option value="600">Huge</option>
+                            <option value="-1">Auto (scales with screen size)</option>
+                        </select>
+                        <div class="fieldDescription">Used when Jellyfin is in its mobile layout (phones, tablets and the mobile app).</div>
+                    </div>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="BannerHeightTvSelect">Height of banner (TVs):</label>
+                        <select is="emby-select" id="BannerHeightTvSelect" name="BannerHeightTv" class="emby-select-withcolor emby-select">
+                            <option value="0">Same as desktop (Default)</option>
+                            <option value="300">Short</option>
+                            <option value="360">Slim</option>
+                            <option value="400">Thick</option>
+                            <option value="500">Large</option>
+                            <option value="600">Huge</option>
+                            <option value="-1">Auto (scales with screen size)</option>
+                        </select>
+                        <div class="fieldDescription">Used when Jellyfin is in its TV layout. Auto is recommended for 4K TVs.</div>
+                    </div>
+
+                    <hr />
+                    <h2>Trailers</h2>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="TrailerModeSelect">Background trailers:</label>
+                        <select is="emby-select" id="TrailerModeSelect" name="TrailerModeSelect" class="emby-select-withcolor emby-select">
+                            <option value="off">Off (Default)</option>
+                            <option value="local">Local trailer files only</option>
+                            <option value="all">Local trailers, then YouTube trailers</option>
+                        </select>
+                        <div class="fieldDescription">Plays a muted trailer behind the current slide, with a button to unmute. Local trailers stream from your server. YouTube trailers load from youtube-nocookie.com, so viewers' browsers will contact YouTube. A slide with a trailer stays until the trailer has finished.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="UseThemeVideos" name="UseThemeVideos" />
+                                <span class="checkboxLabel">Also use theme videos</span>
+                            </label>
+                            <div class="fieldDescription">When a title has a theme video (the clip Jellyfin plays behind its details page), play it in the banner too, after its local trailer and before YouTube. These are files on your server, so they play well on TVs.</div>
+                        </div>
+
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input is="emby-checkbox" type="checkbox" id="TrailersOnTvLayout" name="TrailersOnTvLayout" />
+                                <span class="checkboxLabel">Play trailers in TV layout</span>
+                            </label>
+                            <div class="fieldDescription">Also play trailers when Jellyfin is in its TV layout. Local trailers and theme videos work best there; YouTube may not play inside TV apps.</div>
+                        </div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="TrailerDelay">Trailer delay (seconds)</label>
+                        <input is="emby-input" type="number" id="TrailerDelay" name="TrailerDelay" min="0" max="30" />
+                        <div class="fieldDescription">How long to show the backdrop before the trailer starts.</div>
+                    </div>
+
+                    <hr />
+                    <h2>Technical settings</h2>
+
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="FrontendInjectionMethod">Frontend injection method:</label>
+                        <select is="emby-select" id="FrontendInjectionMethod" name="FrontendInjectionMethod" class="emby-select-withcolor emby-select">
+                            <option value="automatic">Automatic (recommended)</option>
+                            <option value="file-transformation">File Transformation only</option>
+                            <option value="javascript-injector">JavaScript Injector only</option>
+                            <option value="direct">Direct index.html injection only</option>
+                            <option value="disabled">Disabled / manual injection</option>
+                        </select>
+                        <div class="fieldDescription">
+                            Automatic prefers File Transformation, then JavaScript Injector, and only writes directly to jellyfin-web/index.html as a final fallback. Changes take effect after the next restart.
+                        </div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="ReduceImageSize" name="ReduceImageSize" />
+                            <span class="checkboxLabel">Reduce image sizes</span>
+                        </label>
+                        <div class="fieldDescription">This will make banner and logo images load faster for users and reduce network usage, but increase processing demand on your media server. Turn off if plugin is having a significant performance impact.</div>
+                    </div>
+
+                    <hr />
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        <script type="text/javascript">
+
+            (function () {
+
+                var pluginId = "7733fe85-0346-42aa-b1f3-0f09c14f0c3d";
+
+                $('.seasonalPicksBannerConfigurationPage').on('pageshow', function (event) {
+
+                    var page = this;
+                    var selectedUserId;
+
+                    Dashboard.showLoadingMsg();
+
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        selectedUserId = config.EditorUserId;
+                        //$('#EditorUserId').first().val(config.EditorUserId);
+                        $('#FrontendInjectionMethod').val(config.FrontendInjectionMethod || 'automatic');
+                        $('#ShowRandomMedia').first().prop('checked', config.ShowRandomMedia);
+                        $('#FavouritesMode').first().prop('checked', config.Mode == 'FAVOURITES');
+                        $('#RandomMode').first().prop('checked', config.Mode == 'RANDOM');
+                        $('#CollectionsMode').first().prop('checked', config.Mode == 'COLLECTIONS');
+                        $('#NewMode').first().prop('checked', config.Mode == 'NEW');
+                        $('#SeasonalPicksMode').first().prop('checked', config.Mode == 'SEASONAL_PICKS');
+                        $('#ShowSeasonalPicksBadges').first().prop('checked', config.ShowSeasonalPicksBadges !== false);
+                        $('#SeasonalPicks-container').toggle(config.Mode == 'SEASONAL_PICKS');
+
+                        ApiClient.getJSON(ApiClient.getUrl('SeasonalPicksBanner/seasonalpicks/status')).then(function (status) {
+                            $('#SeasonalPicksStatus').text(status.found
+                                ? 'Found the Seasonal Picks collection "' + status.name + '" (' + status.count + ' titles).'
+                                : 'The Seasonal Picks Editor\'s Choice collection was not found. Turn it on in Seasonal Picks settings (Where picks show → Editor\'s Choice collection). Until then the banner shows a random selection.');
+                        }, function () {
+                            $('#SeasonalPicksStatus').text('Could not check for the Seasonal Picks collection.');
+                        });
+                        $('#RandomMediaCount').val(config.RandomMediaCount);
+                        $('#MinimumRating').val(config.MinimumRating);
+                        $('#MinimumCriticRating').val(config.MinimumCriticRating);
+                        $('#EnableAutoplay').first().prop('checked', config.EnableAutoplay);
+                        $('#ShowAutoplayButton').first().prop('checked', config.ShowAutoplayButton);
+                        $('#AutoplayInterval').first().val(config.AutoplayInterval);
+                        $("#NewTimeLimitSelect").val(config.NewTimeLimit);
+                        $('#ShowRating').first().prop('checked', config.ShowRating);
+                        $('#ShowDesc').first().prop('checked', config.ShowDescription);
+                        $('#ShowPlayButton').first().prop('checked', config.ShowPlayButton);
+                        $('#ShowNavigationArrows').first().prop('checked', config.ShowNavigationArrows);
+                        $('#ReduceImageSize').first().prop('checked', config.ReduceImageSize);
+                        $("#BannerHeightSelect").val(config.BannerHeight);
+                        $("#BannerHeightMobileSelect").val(String(config.BannerHeightMobile || 0));
+                        $("#BannerHeightTvSelect").val(String(config.BannerHeightTv || 0));
+                        $("#TransitionEffectSelect").val(config.TransitionEffect);
+                        $("#HeroBackdropPositionSelect").val(config.HeroBackdropPosition);
+                        $("#UseHeroLayout").first().prop('checked', config.UseHeroLayout);
+
+                        $('#ShowPlayed').first().prop('checked', config.ShowPlayed);
+                        $("#Heading").val(config.Heading);
+                        $("#PlayButtonText").val(config.PlayButtonText);
+                        $('#HideOnTvLayout').first().prop('checked', config.HideOnTvLayout);
+                        $('#ShowMetadata').first().prop('checked', config.ShowMetadata);
+                        $('#ShowInfoButton').first().prop('checked', config.ShowInfoButton);
+                        $('#ShowMuteButton').first().prop('checked', config.ShowMuteButton);
+                        $('#ShowNewSeasonBadge').first().prop('checked', config.ShowNewSeasonBadge);
+                        $('#NewSeasonDaysSelect').val(String(config.NewSeasonDays || 30));
+                        $('#BadgeStyleSelect').val(config.BadgeStyle || 'netflix');
+                        $('#EnableKenBurns').first().prop('checked', config.EnableKenBurns);
+                        $('#TrailerModeSelect').val(config.TrailerMode || 'off');
+                        $('#TrailerDelay').val(config.TrailerDelay);
+                        $('#UseThemeVideos').first().prop('checked', config.UseThemeVideos !== false);
+                        $('#TrailersOnTvLayout').first().prop('checked', !!config.TrailersOnTvLayout);
+
+                        if (config.Mode == 'FAVOURITES') {
+                            $('#EditorUserId-container').show();
+                        } else if (config.Mode == 'COLLECTIONS') {
+                            $('#CollectionsList-container').show();
+                        } else if (config.Mode == "NEW") {
+                            $('#NewTimeLimit-container').show();
+                        }
+
+                        // Only show interval selection if autoplay is enabled
+                        if (config.EnableAutoplay) {
+                            $('#AutoplayInterval-container').show();
+                        }
+
+                        Dashboard.hideLoadingMsg();
+
+                        // populate users drop down
+                        ApiClient.getUsers().then(function (users) {
+                            console.log(users);
+
+                            for (var user of users) {
+                                console.log(user);
+                                if (!user.Policy.IsDisabled) {
+                                    $('#EditorUserId').first().append($('<option>', {
+                                        value: user.Id,
+                                        text: user.Name
+                                    }));
+                                }
+                            }
+
+                            if (config.EditorUserId) {
+                                $('#EditorUserId').val(config.EditorUserId);
+                            } else {
+                                $('#EditorUserId').val("none");
+                            }
+                        });
+
+                        // Populate libraries and collections checkboxes
+                        const libraryTypes = ["tvshows", "movies"];
+                        $('#LibraryList label, #CollectionsList label').remove();
+                        var collectionLists = [];
+                        ApiClient.getItems().then(function (data) {
+                            for (var item of data.Items) {
+                                if (libraryTypes.includes(item.CollectionType)) {
+                                    var checked = config.FilteredLibraries.includes(item.Id) ? 'checked' : '';
+                                    var checkboxItem = '<label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-id="'+item.Id+'" '+checked+'><span class="checkboxLabel">'+item.Name+'</span></label>';
+                                    $('#LibraryList').append(checkboxItem);
+
+                                } else if (item.CollectionType == 'boxsets') {
+                                    var collectionsParentId = item.Id;
+
+                                    // There may be a tidier way to fetch items with a query
+                                    collectionLists.push(ApiClient.fetch({url: ApiClient.getUrl('/Items?parentId=' + collectionsParentId), type: 'GET'}).then(function(response) {
+                                        return response.json().then(function(data) {
+                                            for (var item of data.Items) {
+                                                addCollectionCheckbox(item.Id, item.Name, config.SelectedCollections.includes(item.Id));
+                                            }
+                                        });
+                                    }));
+
+                                }
+                            }
+
+                            // Saved collections this admin can't list (hidden, or deleted) are kept and
+                            // shown, rather than silently dropped the next time settings are saved.
+                            Promise.all(collectionLists).catch(function () {}).then(function () {
+                                var missing = (config.SelectedCollections || []).filter(function (id) {
+                                    return !$('#CollectionsList input[data-id="' + id + '"]').length;
+                                });
+                                if (!missing.length) return;
+                                var url = ApiClient.getUrl('SeasonalPicksBanner/collections/names', { ids: missing });
+                                ApiClient.getJSON(url).catch(function () { return {}; }).then(function (names) {
+                                    for (var id of missing) {
+                                        var name = names && names[id];
+                                        addCollectionCheckbox(id, name ? name + ' (hidden from you)' : 'Missing collection ' + id + ' (deleted?)', true);
+                                    }
+                                });
+                            });
+                        });
+
+                        function addCollectionCheckbox(id, name, checked) {
+                            if ($('#CollectionsList input[data-id="' + id + '"]').length) return;
+                            var label = $('<label class="emby-checkbox-label"></label>');
+                            var input = $('<input is="emby-checkbox" type="checkbox">').attr('data-id', id).prop('checked', !!checked);
+                            label.append(input).append($('<span class="checkboxLabel"></span>').text(name));
+                            $('#CollectionsList').append(label);
+                        }
+
+                        ApiClient.getParentalRatings().then(function (allParentalRatings) {
+                            var rating;
+                            var ratings = [];
+
+                            console.log(allParentalRatings);
+
+                            for (let i = 0, length = allParentalRatings.length; i < length; i++) {
+                                rating = allParentalRatings[i];
+
+                                if (ratings.length) {
+                                    var lastRating = ratings[ratings.length - 1];
+
+                                    if (lastRating.RatingScore != null && rating.RatingScore != null) {
+                                        if (lastRating.RatingScore.score === rating.RatingScore.score && lastRating.RatingScore.subScore === rating.RatingScore.subScore) {
+                                            lastRating.Name += '/' + rating.Name;
+                                            continue;
+                                        }
+                                    }
+                                }
+
+                                ratings.push({
+                                    Name: rating.Name,
+                                    RatingScore: rating.RatingScore
+                                });
+                            }
+
+                            for (var rating of ratings) {
+                                if (rating.RatingScore != null) { // skip unrated
+                                    $('#MaximumParentRating').first().append($('<option>', {
+                                        value: rating.RatingScore.score + "," + rating.RatingScore.subScore,
+                                        text: rating.Name
+                                    }));
+                                }
+                            }
+
+                            // Options are "score,subScore"; -2 is "User profile". A score of 0 is a real rating.
+                            var savedRating = config.MaximumParentRating == null || config.MaximumParentRating == -2
+                                ? '-2'
+                                : config.MaximumParentRating + ',' + (config.MaximumParentRatingSubscore || 0);
+                            $('#MaximumParentRating').val(savedRating);
+                            if ($('#MaximumParentRating').val() == null) $('#MaximumParentRating').val('-2');
+                        });
+                    });
+                });
+
+                $('.seasonalPicksBannerConfigurationForm').off('submit.plugin').on('submit.plugin', function (e) {
+
+                    Dashboard.showLoadingMsg();
+
+
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+
+                        if ($('#EditorUserId').first().val() == "none") {
+                            config.EditorUserId = null;
+                        } else {
+                            config.EditorUserId = $('#EditorUserId').first().val();
+                        }
+
+                        config.FrontendInjectionMethod = $('#FrontendInjectionMethod').val();
+                        // Keep legacy settings useful if an older build is restored.
+                        config.DoScriptInject = config.FrontendInjectionMethod == 'automatic' || config.FrontendInjectionMethod == 'direct';
+                        config.FileTransformation = config.FrontendInjectionMethod == 'file-transformation';
+                        config.EnableAutoplay = $('#EnableAutoplay').first().is(':checked');
+                        config.ShowAutoplayButton = $('#ShowAutoplayButton').first().is(':checked');
+                        config.AutoplayInterval = $('#AutoplayInterval').first().val();
+                        config.ShowRating = $('#ShowRating').first().is(':checked');
+                        config.ShowDescription =  $('#ShowDesc').first().is(':checked');
+                        config.ShowPlayButton = $('#ShowPlayButton').first().is(':checked');
+                        config.ShowNavigationArrows = $('#ShowNavigationArrows').first().is(':checked');
+                        config.ReduceImageSize = $('#ReduceImageSize').first().is(':checked');
+                        config.ShowPlayed = $('#ShowPlayed').first().is(':checked');
+                        config.HideOnTvLayout = $('#HideOnTvLayout').first().is(':checked');
+                        config.ShowMetadata = $('#ShowMetadata').first().is(':checked');
+                        config.ShowInfoButton = $('#ShowInfoButton').first().is(':checked');
+                        config.ShowMuteButton = $('#ShowMuteButton').first().is(':checked');
+                        config.ShowNewSeasonBadge = $('#ShowNewSeasonBadge').first().is(':checked');
+                        config.NewSeasonDays = parseInt($('#NewSeasonDaysSelect').val(), 10) || 30;
+                        config.BadgeStyle = $('#BadgeStyleSelect').val() || 'netflix';
+                        config.EnableKenBurns = $('#EnableKenBurns').first().is(':checked');
+                        config.TrailerMode = $('#TrailerModeSelect').val();
+                        config.TrailerDelay = Math.max(0, parseInt($('#TrailerDelay').val(), 10) || 0);
+                        config.UseThemeVideos = $('#UseThemeVideos').first().is(':checked');
+                        config.TrailersOnTvLayout = $('#TrailersOnTvLayout').first().is(':checked');
+                        config.UseHeroLayout = $('#UseHeroLayout').first().is(':checked');
+                        config.TransitionEffect = $("#TransitionEffectSelect").val();
+                        config.HeroBackdropPosition = $("#HeroBackdropPositionSelect").val();
+
+                        if ($('#FavouritesMode').first().is(':checked')) {
+                            config.Mode = "FAVOURITES";
+                            config.ShowRandomMedia = false;
+                        } else if ($('#RandomMode').first().is(':checked')) {
+                            config.Mode = "RANDOM";
+                            config.ShowRandomMedia = true;
+                        } else if ($('#CollectionsMode').first().is(':checked')) {
+                            config.Mode = "COLLECTIONS";
+                            config.ShowRandomMedia = false;
+                        } else if ($('#NewMode').first().is(':checked')) {
+                            config.Mode = "NEW";
+                            config.ShowRandomMedia = false;
+                        } else if ($('#SeasonalPicksMode').first().is(':checked')) {
+                            config.Mode = "SEASONAL_PICKS";
+                            config.ShowRandomMedia = false;
+                        }
+                        config.ShowSeasonalPicksBadges = $('#ShowSeasonalPicksBadges').first().is(':checked');
+
+                        let randomMediaCount = $('#RandomMediaCount').first().val();
+                        if (randomMediaCount < 1 || randomMediaCount == '') {
+                            config.RandomMediaCount = 5;
+                        } else {
+                            config.RandomMediaCount = randomMediaCount;
+                        }
+
+                        let minimumRating = $('#MinimumRating').first().val();
+                        if (minimumRating < 0 || minimumRating == '' || minimumRating > 10) {
+                            config.MinimumRating = 0;
+                        } else {
+                            config.MinimumRating = minimumRating;
+                        }
+
+                        let minimumCriticRating = $('#MinimumCriticRating').first().val();
+                        if (minimumCriticRating < 0 || minimumCriticRating == '' || minimumCriticRating > 100) {
+                            config.MinimumCriticRating = 0;
+                        } else {
+                            config.MinimumCriticRating = minimumCriticRating;
+                        }
+
+                        var parentRating = ($('#MaximumParentRating').first().val() || '-2').split(',');
+                        config.MaximumParentRating = parentRating[0];
+                        config.MaximumParentRatingSubscore = parentRating[1] || 0;
+
+                        var filteredLibraries = [];
+                        $('#LibraryList input[is="emby-checkbox"]:checked').each(function () {
+                            filteredLibraries.push($(this).attr('data-id'));
+                        });
+                        config.FilteredLibraries = filteredLibraries;
+
+                        var selectedCollections = [];
+                        $('#CollectionsList input[is="emby-checkbox"]:checked').each(function () {
+                            selectedCollections.push($(this).attr('data-id'));
+                        });
+                        config.SelectedCollections = selectedCollections;
+
+                        config.NewTimeLimit = $("#NewTimeLimitSelect").val();
+                        config.BannerHeight = $("#BannerHeightSelect").val();
+                        config.BannerHeightMobile = parseInt($("#BannerHeightMobileSelect").val(), 10) || 0;
+                        config.BannerHeightTv = parseInt($("#BannerHeightTvSelect").val(), 10) || 0;
+                        config.Heading = $('#Heading').first().val();
+                        config.PlayButtonText = $('#PlayButtonText').first().val();
+
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+
+                        return true;
+                    });
+
+                    return false;
+                });
+
+                $('input[name="mode"], #EnableAutoplay').on('change', function() {
+                    $('#EditorUserId-container').toggle($('#FavouritesMode').is(':checked'));
+                    $('#CollectionsList-container').toggle($('#CollectionsMode').is(':checked'));
+                    $('#NewTimeLimit-container').toggle($('#NewMode').is(':checked'));
+                    $('#SeasonalPicks-container').toggle($('#SeasonalPicksMode').is(':checked'));
+                    $('#AutoplayInterval-container').toggle($('#EnableAutoplay').is(':checked'));
+                });
+
+            })();
+
+        </script>
+    </div>
+</body>
+</html>

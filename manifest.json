@@ -1,0 +1,29 @@
+[
+    {
+        "guid":  "7733fe85-0346-42aa-b1f3-0f09c14f0c3d",
+        "name":  "Seasonal Picks Banner",
+        "description":  "A Netflix-style featured banner for the home screen, with Seasonal Picks\u0027 Editor\u0027s Choice collection built in.",
+        "overview":  "Netflix-style home banner: Play and More Info buttons, trailers, \"New Season Added\" labels, per-device and 4K sizes, TV remote support. Shows Seasonal Picks\u0027 Editor\u0027s Choice, favourites, collections, new or random titles.",
+        "owner":  "TNT24",
+        "category":  "General",
+        "imageUrl":  "https://raw.githubusercontent.com/TNT24/jellyfin-seasonal-picks-banner/main/assets/logo.png",
+        "versions":  [
+                         {
+                             "version":  "1.0.7.12",
+                             "changelog":  "Fixed: on TV, pressing up from any card but the first in the row under the banner didn\u0027t reach the banner. It now goes to the banner\u0027s Play button. Fixed: trailers on TVs were given up too soon. A trailer now gets 40 s from when it starts loading (it was 20 s from when the slide appeared), so the server\u0027s converted copy has time to start after the original file fails.",
+                             "targetAbi":  "12.1.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.7/SeasonalPicksBanner_1.0.7.12.zip",
+                             "checksum":  "5a401a7fbc0dd0594778d007ee8ce8c9",
+                             "timestamp":  "2026-12-02T21:49:30.3423337Z"
+                         },
+                         {
+                             "version":  "1.0.7.11",
+                             "changelog":  "Fixed: on TV, pressing up from any card but the first in the row under the banner didn\u0027t reach the banner. It now goes to the banner\u0027s Play button. Fixed: trailers on TVs were given up too soon. A trailer now gets 40 s from when it starts loading (it was 20 s from when the slide appeared), so the server\u0027s converted copy has time to start after the original file fails.",
+                             "targetAbi":  "10.11.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.7/SeasonalPicksBanner_1.0.7.11.zip",
+                             "checksum":  "59c8177df44317275996bfec3684eb9d",
+                             "timestamp":  "2026-12-02T21:49:30.3423337Z"
+                         }
+                     ]
+    }
+]
