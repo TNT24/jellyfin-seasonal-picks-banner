@@ -46,7 +46,7 @@ GET /SeasonalPicks/EditorsChoice          any signed-in user
   "items": [
     {
       "id": "…",                          // item id; N format (no dashes) or D format both work
-      "kind": "NewSeason",                // string: Seasonal | Unwatched | NewRelease | NewSeason
+      "kind": "NewSeason",                // string: Seasonal | Unwatched | NewRelease | NewSeason | RecentlyAdded
       "reason": "New season: Season 3 (2026)"
     }
   ]
@@ -66,6 +66,7 @@ Only `items[].id`, `items[].kind`, `items[].reason` and `activeSeasons` are read
 | `kind` | Label |
 |---|---|
 | `NewSeason` | "New Season Added" |
+| `RecentlyAdded` | "Recently added" |
 | `NewRelease` | "New release" |
 | `Seasonal` | "Christmas pick" (first of `activeSeasons`), or "Seasonal pick" |
 | `Unwatched` | "Not watched yet" |

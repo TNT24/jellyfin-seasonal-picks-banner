@@ -2,6 +2,12 @@
 
 The newest version goes first.
 
+## 1.0.8 - 2026-12-06
+- Coming back to Home (or to the app) after 20 minutes gets a fresh set of titles in a new order, instead of the same slides until the app is reloaded.
+- While a season is on, the banner opens on one of its seasonal titles.
+- New "Recently added" label for Seasonal Picks' new Recently added titles.
+- The slow zoom lasts as long as the slide is shown, so it doesn't stop part way or jump when the slide leaves. A slide that stays (paused, or autoplay off) zooms back out, then in again. During a trailer the backdrop holds still.
+
 ## 1.0.7 - 2026-12-02
 - Fixed: on TV, pressing up from any card but the first in the row under the banner didn't reach the banner. It now goes to the banner's Play button.
 - Fixed: trailers on TVs were given up too soon. A trailer now gets 40 s from when it starts loading (it was 20 s from when the slide appeared), so the server's converted copy has time to start after the original file fails.

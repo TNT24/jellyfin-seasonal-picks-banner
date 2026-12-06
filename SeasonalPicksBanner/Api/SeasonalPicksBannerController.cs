@@ -284,6 +284,10 @@ public class SeasonalPicksBannerController : ControllerBase
 
             // Titles came from the Seasonal Picks collection (its own mode, or ticked in Collections mode).
             bool fromSeasonalPicks = seasonalPicksCollection != null && result.Count > 0 && !(_config.Mode == "RANDOM");
+            if (fromSeasonalPicks)
+            {
+                result = LeadWithSeasonalPick(seasonalPicksCollection!, result, activeUser);
+            }
             Dictionary<Guid, string> pickReasons = fromSeasonalPicks
                 ? ReadPickReasons(seasonalPicksCollection!, result)
                 : new Dictionary<Guid, string>();
@@ -459,6 +463,12 @@ public class SeasonalPicksBannerController : ControllerBase
                     itemObject.Add("pick_reason", pickReason);
                 }
 
+                // The client keeps a seasonal title in front when it shuffles (whether or not labels are shown).
+                if (pickReasons.TryGetValue(item.Id, out string? reasonForOrder) && IsSeasonalReason(reasonForOrder))
+                {
+                    itemObject.Add("seasonal", true);
+                }
+
                 if (_config.ShowMetadata)
                 {
                     AddMetadata(itemObject, item, activeUser);
@@ -535,6 +545,44 @@ public class SeasonalPicksBannerController : ControllerBase
             Recursive = true,
             Limit = 1
         }).FirstOrDefault() as Folder;
+    }
+
+    // Seasonal Picks labels its seasonal titles "<Season> pick" or "<Season> rewatch" (e.g. "Christmas pick").
+    internal static bool IsSeasonalReason(string reason)
+        => reason.EndsWith(" pick", StringComparison.Ordinal) || reason.EndsWith(" rewatch", StringComparison.Ordinal);
+
+    // While a season is on, the banner leads with one of its titles. The slides are a random handful
+    // of the collection, so when none of them is seasonal, a seasonal title this viewer may see takes
+    // the last place, then moves to the front.
+    private List<BaseItem> LeadWithSeasonalPick(BaseItem collection, List<BaseItem> result, Jellyfin.Database.Implementations.Entities.User activeUser)
+    {
+        var inResult = ReadPickReasons(collection, result);
+        var seasonal = result.Where(i => inResult.TryGetValue(i.Id, out string? r) && IsSeasonalReason(r)).ToList();
+
+        if (seasonal.Count == 0 && collection is Folder folder)
+        {
+            var shown = result.Select(i => i.Id).ToHashSet();
+            var others = folder.GetChildren(activeUser, true)
+                .Where(i => !shown.Contains(i.Id)
+                    && (i.GetBaseItemKind() == BaseItemKind.Movie || i.GetBaseItemKind() == BaseItemKind.Series)
+                    && i.HasImage(MediaBrowser.Model.Entities.ImageType.Backdrop)
+                    && (_config.ShowPlayed || !i.IsPlayed(activeUser, null)))
+                .ToList();
+            var reasons = ReadPickReasons(collection, others);
+            var extra = others.Where(i => reasons.TryGetValue(i.Id, out string? r) && IsSeasonalReason(r)).ToList();
+            if (extra.Count == 0) return result;
+
+            if (result.Count >= Math.Max(1, _config.RandomMediaCount)) result.RemoveAt(result.Count - 1);
+            BaseItem added = extra[Random.Shared.Next(extra.Count)];
+            result.Add(added);
+            seasonal = [added];
+        }
+
+        if (seasonal.Count == 0) return result;
+        BaseItem lead = seasonal[Random.Shared.Next(seasonal.Count)];
+        result.Remove(lead);
+        result.Insert(0, lead);
+        return result;
     }
 
     // Seasonal Picks writes one line per title into the collection's overview:

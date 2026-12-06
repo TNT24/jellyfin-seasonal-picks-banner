@@ -14,8 +14,8 @@
 
     <AssemblyName>SeasonalPicksBanner</AssemblyName>
     <RootNamespace>SeasonalPicksBanner</RootNamespace>
-    <AssemblyVersion>1.0.7.0</AssemblyVersion>
-    <FileVersion>1.0.7.0</FileVersion>
+    <AssemblyVersion>1.0.8.0</AssemblyVersion>
+    <FileVersion>1.0.8.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

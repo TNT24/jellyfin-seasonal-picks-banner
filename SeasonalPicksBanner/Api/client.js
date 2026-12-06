@@ -121,10 +121,14 @@ const container = `
 
   .seasonalPicksBannerItemBanner:nth-child(even) .seasonalPicksBannerBackdrop { transform-origin: 70% 60%; }
 
-  /* Ken Burns: slow zoom while the slide is current; eases back out when it leaves. */
+  /* Ken Burns: zooms in over the slide's time on screen (the duration is set from the autoplay
+     interval), then, if the slide stays (paused, hovered, autoplay off), back out, and so on. */
+  @keyframes seasonalPicksBannerKenBurnsZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+  }
   .seasonalPicksBannerKenBurns .seasonalPicksBannerItemBanner.seasonalPicksBannerZoom .seasonalPicksBannerBackdrop {
-    transform: scale(1.12);
-    transition: transform 25s linear;
+    animation: seasonalPicksBannerKenBurnsZoom var(--seasonalPicksBannerZoomDuration, 25s) ease-in-out infinite alternate;
   }
 
   /* When a slide arrives, its text and buttons fade in, one after another.
@@ -142,10 +146,9 @@ const container = `
   .seasonalPicksBannerItemBanner.seasonalPicksBannerArriving .seasonalPicksBannerContent > :nth-child(4) { animation-delay: 0.24s; }
   .seasonalPicksBannerItemBanner.seasonalPicksBannerArriving .seasonalPicksBannerContent > :nth-child(5) { animation-delay: 0.32s; }
 
-  /* No zoom while a trailer plays: the backdrop eases back to its normal size as the trailer fades in. */
+  /* No zoom while a trailer plays: the backdrop holds still under it (no jump as the trailer fades in). */
   .seasonalPicksBannerKenBurns .seasonalPicksBannerItemBanner.seasonalPicksBannerTrailerVisible .seasonalPicksBannerBackdrop {
-    transform: scale(1);
-    transition: transform 1.5s ease-out;
+    animation-play-state: paused;
   }
 
   /* The "Slow zoom on backdrops" setting decides this, not the device's reduced-motion
@@ -271,6 +274,7 @@ const container = `
 
   .seasonalPicksBannerBadge-unwatched { background: rgba(255,255,255,0.2); }
   .seasonalPicksBannerBadge-seasonal { background: rgba(0, 128, 72, 0.92); }
+  .seasonalPicksBannerBadge-recentlyadded { background: rgba(30, 110, 200, 0.92); }
   .seasonalPicksBannerFit-6 .seasonalPicksBannerBadge { display: none; }
 
   /* Label style "netflix": no box; an accent bar and spaced-out caps. */
@@ -297,6 +301,7 @@ const container = `
   }
   .seasonalPicksBannerBadgeStyle-netflix .seasonalPicksBannerBadge-seasonal::before { background: #1db954; }
   .seasonalPicksBannerBadgeStyle-netflix .seasonalPicksBannerBadge-unwatched::before { background: rgba(255,255,255,0.7); }
+  .seasonalPicksBannerBadgeStyle-netflix .seasonalPicksBannerBadge-recentlyadded::before { background: #3fa9f5; }
 
   /* Label style "pill": frosted glass, normal case, an icon per reason. */
   .seasonalPicksBannerBadgeStyle-pill .seasonalPicksBannerBadge {
@@ -315,6 +320,7 @@ const container = `
   .seasonalPicksBannerBadgeStyle-pill .seasonalPicksBannerBadge-seasonal::before { content: "\\2744"; color: #9be7c4; }
   .seasonalPicksBannerBadgeStyle-pill .seasonalPicksBannerBadge-newrelease::before { content: "\\25CF"; color: #ff5a5f; }
   .seasonalPicksBannerBadgeStyle-pill .seasonalPicksBannerBadge-unwatched::before { content: "\\25CC"; color: #ccc; }
+  .seasonalPicksBannerBadgeStyle-pill .seasonalPicksBannerBadge-recentlyadded::before { content: "+"; color: #7cc4ff; font-weight: 800; }
 
   /* Label style "ribbon": a corner ribbon on the banner, away from the text. */
   .seasonalPicksBannerBadgeStyle-ribbon .seasonalPicksBannerBadge {
@@ -343,6 +349,7 @@ const container = `
   }
   .seasonalPicksBannerMeta .seasonalPicksBannerBadge-newseason,
   .seasonalPicksBannerMeta .seasonalPicksBannerBadge-newrelease { color: #ff4d55; }
+  .seasonalPicksBannerMeta .seasonalPicksBannerBadge-recentlyadded { color: #5fb3ff; }
 
   .seasonalPicksBannerMeta {
     display: flex;
@@ -559,6 +566,14 @@ function shuffle(input) {
         [array[i], array[j]] = [array[j], array[i]];
     }
     return array;
+}
+
+// While a season is on, the banner opens on one of its titles (a random one; the server marks them).
+function seasonalFirst(items) {
+    const seasonal = items.filter((item) => item.seasonal);
+    if (!seasonal.length || items[0].seasonal) return items;
+    const lead = seasonal[Math.floor(Math.random() * seasonal.length)];
+    return [lead].concat(items.filter((item) => item !== lead));
 }
 
 // Chromium 76 (Samsung TV app) cannot parse optional chaining or nullish coalescing, so this file avoids both
@@ -859,6 +874,7 @@ function badgeLabel(pick, activeSeasons) {
         case "NewSeason": return NEW_SEASON_LABEL;
         case "NewRelease": return "New release";
         case "Seasonal": return activeSeasons && activeSeasons.length ? `${activeSeasons[0]} pick` : "Seasonal pick";
+        case "RecentlyAdded": return "Recently added";
         case "Unwatched": return "Not watched yet";
         default: return "";
     }
@@ -900,6 +916,7 @@ function badgeFromReason(reason) {
     const text = String(reason).trim();
     if (/^new season/i.test(text)) return { label: NEW_SEASON_LABEL, kind: "NewSeason", reason: text };
     if (/^new release/i.test(text)) return { label: "New release", kind: "NewRelease", reason: text };
+    if (/^recently added/i.test(text)) return { label: "Recently added", kind: "RecentlyAdded", reason: text };
     if (/ (pick|rewatch)$/i.test(text)) return { label: text, kind: "Seasonal", reason: text };
     if (/not watched yet/i.test(text)) return { label: "Not watched yet", kind: "Unwatched", reason: text };
     return text.length <= 32 ? { label: text, kind: "Other", reason: text } : null;
@@ -1490,7 +1507,7 @@ async function setup() {
                     return;
                 }
 
-                const favourites = shuffle(data.favourites || []);
+                const favourites = seasonalFirst(shuffle(data.favourites || []));
                 const itemsById = new Map(favourites.map((item) => [String(item.id), item]));
                 const useTrailers = trailersAllowed(data) && favourites.some((item) => item.trailer);
                 logTrailerSetup(data, favourites, useTrailers);
@@ -1546,6 +1563,10 @@ async function setup() {
                 const transition = data.transitionEffect || "loop";
                 // Unhurried, like a billboard: a slide glides across in 0.9 s, a fade takes 1.4 s.
                 const transitionSpeed = transition === "fade" ? 1400 : 900;
+                // The zoom lasts as long as the slide is on screen (its time plus the move away), so it is
+                // still gently moving as it leaves; a slide that stays (paused, hovered) zooms back out.
+                const zoomMs = data.autoplay && data.autoplayInterval > 0 ? data.autoplayInterval + transitionSpeed : 25000;
+                containerElem.style.setProperty("--seasonalPicksBannerZoomDuration", `${zoomMs}ms`);
                 const splide = new Splide(containerElem.querySelector(".splide"), {
                     type: transition,
                     speed: transitionSpeed,
@@ -1606,7 +1627,16 @@ async function setup() {
                     }));
                 });
                 splide.on("inactive", (Slide) => {
-                    sameSlides(Slide).forEach((el) => el.classList.remove("seasonalPicksBannerZoom", "seasonalPicksBannerArriving"));
+                    sameSlides(Slide).forEach((el) => el.classList.remove("seasonalPicksBannerArriving"));
+                });
+                // The leaving slide keeps zooming until it is off screen: stopping the zoom resets it to
+                // full size, which would show as a jump while it is still moving away.
+                splide.on("moved", () => {
+                    const active = list.querySelector(".seasonalPicksBannerItemBanner.is-active");
+                    const activeId = active && active.getAttribute("data-ec-id");
+                    list.querySelectorAll(".seasonalPicksBannerItemBanner.seasonalPicksBannerZoom").forEach((el) => {
+                        if (el.getAttribute("data-ec-id") !== activeId) el.classList.remove("seasonalPicksBannerZoom");
+                    });
                 });
 
                 const controller = { containerElem, trailers: null };
@@ -1756,6 +1786,7 @@ async function setup() {
                 controller.splide = splide;
                 controller.elem = elem;
                 controller.layout = getLayoutKey();
+                controller.builtAt = Date.now();
                 sliderControllers.add(controller);
 
                 initializedContainers.add(elem);
@@ -1815,6 +1846,29 @@ function rebuildForLayoutChange() {
     if (rebuilt) scheduleSetup();
 }
 
+// Jellyfin keeps the home page around, so without this the banner would show the same slides in
+// the same order until the app is reloaded (days, on a TV). Coming back to Home, or back to the
+// app, after a while gets a fresh draw and order. Never while the banner is on screen.
+const BANNER_REFRESH_AFTER = 20 * 60 * 1000;
+
+function rebuildIfStale() {
+    let rebuilt = false;
+    for (const controller of [...sliderControllers]) {
+        if (!controller.containerElem || !controller.builtAt) continue;
+        if (Date.now() - controller.builtAt < BANNER_REFRESH_AFTER) continue;
+        // Only while Home (or the app) is out of sight; it's built afresh when Home shows again.
+        const onScreen = !document.hidden && controller.elem && controller.elem.isConnected && controller.elem.matches(HOME_CONTAINER_SELECTOR);
+        if (onScreen) continue;
+        disposeController(controller);
+        if (controller.elem) {
+            initializedContainers.delete(controller.elem);
+            controller.elem.classList.remove(BANNER_ADDED_CLASS);
+        }
+        rebuilt = true;
+    }
+    if (rebuilt) scheduleSetup();
+}
+
 function initializeBanner() {
     new MutationObserver(rebuildForLayoutChange).observe(document.documentElement, {
         attributes: true,
@@ -1834,6 +1888,7 @@ function initializeBanner() {
         for (const controller of sliderControllers) keepFirst(controller.containerElem);
         // Stop trailers when the home page is hidden (e.g. playback started or the user navigated away).
         refreshSliders();
+        rebuildIfStale();
 
         for (const mutation of mutations) {
             if (mutation.type === "attributes") {
@@ -1860,7 +1915,10 @@ function initializeBanner() {
         subtree: true,
     });
 
-    document.addEventListener("visibilitychange", refreshSliders);
+    document.addEventListener("visibilitychange", () => {
+        refreshSliders();
+        rebuildIfStale();
+    });
 
     // The script can be loaded after the home tab has already mounted.
     scheduleSetup();
