@@ -9,6 +9,22 @@
         "imageUrl":  "https://raw.githubusercontent.com/TNT24/jellyfin-seasonal-picks-banner/main/assets/logo.png",
         "versions":  [
                          {
+                             "version":  "1.0.9.12",
+                             "changelog":  "Trailers no longer play on TV apps that use the desktop or mobile layout (such as Samsung and LG TV apps) unless \"Play trailers on TVs\" is on. Before, that setting only covered Jellyfin\u0027s TV layout, so these TVs always played trailers, the heaviest part of the banner. They now show backdrops, which keeps the home screen quick.",
+                             "targetAbi":  "12.1.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.9/SeasonalPicksBanner_1.0.9.12.zip",
+                             "checksum":  "712a18c8d7afc661ec48c2996955f157",
+                             "timestamp":  "2026-12-22T18:10:46.9449378Z"
+                         },
+                         {
+                             "version":  "1.0.9.11",
+                             "changelog":  "Trailers no longer play on TV apps that use the desktop or mobile layout (such as Samsung and LG TV apps) unless \"Play trailers on TVs\" is on. Before, that setting only covered Jellyfin\u0027s TV layout, so these TVs always played trailers, the heaviest part of the banner. They now show backdrops, which keeps the home screen quick.",
+                             "targetAbi":  "10.11.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.9/SeasonalPicksBanner_1.0.9.11.zip",
+                             "checksum":  "5de14bbfbdc5e93fa17571660de04c28",
+                             "timestamp":  "2026-12-22T18:10:46.9449378Z"
+                         },
+                         {
                              "version":  "1.0.8.12",
                              "changelog":  "Coming back to Home (or to the app) after 20 minutes gets a fresh set of titles in a new order, instead of the same slides until the app is reloaded. While a season is on, the banner opens on one of its seasonal titles. New \"Recently added\" label for Seasonal Picks\u0027 new Recently added titles. The slow zoom lasts as long as the slide is shown, so it doesn\u0027t stop part way or jump when the slide leaves. A slide that stays (paused, or autoplay off) zooms back out, then in again. During a trailer the backdrop holds still.",
                              "targetAbi":  "12.1.0.0",
