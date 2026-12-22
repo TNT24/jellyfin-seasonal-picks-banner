@@ -655,6 +655,12 @@ function isTvLayout() {
     return document.documentElement.classList.contains("layout-tv");
 }
 
+// A TV's own browser (Samsung Tizen, LG webOS, other smart TVs), whatever layout Jellyfin
+// is in: TV apps that run the desktop layout are still on TV hardware.
+function isTvDevice() {
+    return /Tizen|Web0S|webOS|SMART-TV|SmartTV|HbbTV/i.test(navigator.userAgent || "");
+}
+
 function isMobileLayout() {
     return document.documentElement.classList.contains("layout-mobile");
 }
@@ -1034,9 +1040,10 @@ function youTubeErrorText(code) {
 
 // Trailers are opt-in (Trailers setting), so a device's "reduce motion" preference doesn't
 // switch them off: on Windows that's simply "Animation effects" off, and it hid them entirely.
-// In Jellyfin's TV layout only when the "Play trailers in TV layout" setting is on.
+// On TVs (Jellyfin's TV layout, or a TV's own browser in any layout) only when the
+// "Play trailers on TVs" setting is on: trailers are the heaviest thing on the home screen.
 function trailersAllowed(data) {
-    if (isTvLayout() && !(data && data.trailersOnTvLayout)) return false;
+    if ((isTvLayout() || isTvDevice()) && !(data && data.trailersOnTvLayout)) return false;
     if ((navigator.connection && navigator.connection.saveData)) return false;
     return true;
 }

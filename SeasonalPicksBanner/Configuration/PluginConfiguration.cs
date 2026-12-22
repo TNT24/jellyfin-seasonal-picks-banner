@@ -77,7 +77,7 @@ public class PluginConfiguration : BasePluginConfiguration
     // Also play a title's theme video (the clip Jellyfin plays behind details pages) when it has one.
     public bool UseThemeVideos { get; set; } = true;
 
-    // Also play trailers when Jellyfin is in its TV layout (off: TV layout shows backdrops only).
+    // Also play trailers on TVs: Jellyfin's TV layout, or a TV's own browser in any layout (off: backdrops only).
     public bool TrailersOnTvLayout { get; set; } = false;
 
     // Seconds to show the backdrop before the trailer starts.

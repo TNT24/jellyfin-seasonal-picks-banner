@@ -2,6 +2,9 @@
 
 The newest version goes first.
 
+## 1.0.9 - 2026-12-22
+- Trailers no longer play on TV apps that use the desktop or mobile layout (such as Samsung and LG TV apps) unless "Play trailers on TVs" is on. Before, that setting only covered Jellyfin's TV layout, so these TVs always played trailers, the heaviest part of the banner. They now show backdrops, which keeps the home screen quick.
+
 ## 1.0.8 - 2026-12-06
 - Coming back to Home (or to the app) after 20 minutes gets a fresh set of titles in a new order, instead of the same slides until the app is reloaded.
 - While a season is on, the banner opens on one of its seasonal titles.
