@@ -834,6 +834,25 @@ function sizeLogo(img) {
     img.style.setProperty("--seasonalPicksBannerLogoWidth", `${clamped}px`);
 }
 
+/* ===== Line the banner up with whole screen pixels ===== */
+// The side padding is a percentage, so the banner's edges usually fall part way through a pixel.
+// The browser then blends the backdrop and the dark gradient there separately, which leaves a
+// bright line down the edge. Returns whether the banner's size or position changed.
+function snapToPixels(splideElem) {
+    const before = `${splideElem.style.marginLeft}|${splideElem.style.marginRight}`;
+    splideElem.style.marginLeft = splideElem.style.marginRight = "";
+    const rect = splideElem.querySelector(".splide__track").getBoundingClientRect();
+    if (rect.width) {
+        const dpr = window.devicePixelRatio || 1;
+        // Less than a hundredth of a pixel off counts as lined up.
+        const left = Math.ceil(rect.left * dpr - 0.01) / dpr - rect.left;
+        const right = rect.right - Math.floor(rect.right * dpr + 0.01) / dpr;
+        splideElem.style.marginLeft = `${left.toFixed(4)}px`;
+        splideElem.style.marginRight = `${right.toFixed(4)}px`;
+    }
+    return before !== `${splideElem.style.marginLeft}|${splideElem.style.marginRight}`;
+}
+
 /* ===== Fit text to the banner ===== */
 const FIT_LEVELS = 6;
 
@@ -1834,7 +1853,11 @@ async function setup() {
                     let fitFrame = 0;
                     controller.resizeObserver = new ResizeObserver(() => {
                         cancelAnimationFrame(fitFrame);
-                        fitFrame = requestAnimationFrame(() => fitAllSlides(containerElem));
+                        fitFrame = requestAnimationFrame(() => {
+                            // The slider has to measure itself again after a change.
+                            if (snapToPixels(splide.root)) splide.emit("resize");
+                            fitAllSlides(containerElem);
+                        });
                     });
                     controller.resizeObserver.observe(containerElem);
                 }
@@ -1851,6 +1874,7 @@ async function setup() {
                     splide.on(["mounted", "refresh", "updated"], clearStaleHighlights);
                 }
 
+                snapToPixels(splide.root);
                 splide.mount();
                 controller.splide = splide;
                 controller.elem = elem;
