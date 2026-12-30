@@ -2,6 +2,9 @@
 
 The newest version goes first.
 
+## 1.0.13 - 2026-12-30
+- New: a volume slider next to the mute button while a trailer plays. Each device remembers its volume. It shows when you use a mouse; phones, tablets and TVs have their own volume buttons. The "Show sound controls on trailers" setting (was "Show mute button on trailers") turns both off.
+
 ## 1.0.12 - 2026-12-30
 - Fixed: a thin bright line down the left edge of the banner, where the backdrop showed past the dark gradient. The banner now lines up with whole screen pixels.
 
