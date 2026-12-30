@@ -9,6 +9,22 @@
         "imageUrl":  "https://raw.githubusercontent.com/TNT24/jellyfin-seasonal-picks-banner/main/assets/logo.png",
         "versions":  [
                          {
+                             "version":  "1.0.12.12",
+                             "changelog":  "Fixed: a thin bright line down the left edge of the banner, where the backdrop showed past the dark gradient. The banner now lines up with whole screen pixels.",
+                             "targetAbi":  "12.1.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.12/SeasonalPicksBanner_1.0.12.12.zip",
+                             "checksum":  "585e61edfa5d476bac51093f40431c6d",
+                             "timestamp":  "2026-12-30T18:41:46.5026843Z"
+                         },
+                         {
+                             "version":  "1.0.12.11",
+                             "changelog":  "Fixed: a thin bright line down the left edge of the banner, where the backdrop showed past the dark gradient. The banner now lines up with whole screen pixels.",
+                             "targetAbi":  "10.11.0.0",
+                             "sourceUrl":  "https://github.com/TNT24/jellyfin-seasonal-picks-banner/releases/download/v1.0.12/SeasonalPicksBanner_1.0.12.11.zip",
+                             "checksum":  "5f73a4d898b644aaf24be9f4b98b2021",
+                             "timestamp":  "2026-12-30T18:41:46.5026843Z"
+                         },
+                         {
                              "version":  "1.0.11.12",
                              "changelog":  "The logo, label and details sit midway between the top of the banner and the buttons, instead of leaving a big gap under short logos. The buttons stay in the same place on every slide, in hero mode too. Wide, thin logos are shown larger, and every logo has more space above and below it. When the description fades out during a trailer, the logo and details move to stay centred. Trailer sound on or off is remembered on each device. Browsers block sound until you click or press a key, so the first trailer after a reload can still start muted.",
                              "targetAbi":  "12.1.0.0",
