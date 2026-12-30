@@ -2,6 +2,12 @@
 
 The newest version goes first.
 
+## 1.0.11 - 2026-12-30
+- The logo, label and details sit midway between the top of the banner and the buttons, instead of leaving a big gap under short logos. The buttons stay in the same place on every slide, in hero mode too.
+- Wide, thin logos are shown larger, and every logo has more space above and below it.
+- When the description fades out during a trailer, the logo and details move to stay centred.
+- Trailer sound on or off is remembered on each device. Browsers block sound until you click or press a key, so the first trailer after a reload can still start muted.
+
 ## 1.0.10 - 2026-12-30
 - Security: library names are shown as plain text on the settings page, so a name can no longer add code to it.
 
