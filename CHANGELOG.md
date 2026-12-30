@@ -2,6 +2,9 @@
 
 The newest version goes first.
 
+## 1.0.10 - 2026-12-30
+- Security: library names are shown as plain text on the settings page, so a name can no longer add code to it.
+
 ## 1.0.9 - 2026-12-22
 - Trailers no longer play on TV apps that use the desktop or mobile layout (such as Samsung and LG TV apps) unless "Play trailers on TVs" is on. Before, that setting only covered Jellyfin's TV layout, so these TVs always played trailers, the heaviest part of the banner. They now show backdrops, which keeps the home screen quick.
 
