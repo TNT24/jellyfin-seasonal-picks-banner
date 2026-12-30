@@ -2,6 +2,9 @@
 
 The newest version goes first.
 
+## 1.0.12 - 2026-12-30
+- Fixed: a thin bright line down the left edge of the banner, where the backdrop showed past the dark gradient. The banner now lines up with whole screen pixels.
+
 ## 1.0.11 - 2026-12-30
 - The logo, label and details sit midway between the top of the banner and the buttons, instead of leaving a big gap under short logos. The buttons stay in the same place on every slide, in hero mode too.
 - Wide, thin logos are shown larger, and every logo has more space above and below it.
