@@ -6,7 +6,7 @@ For Jellyfin 12.x and 10.11.x.
 Seasonal Picks Banner adds a full-width, Netflix-style featured banner to the Jellyfin web home screen.
 
 - **Play** starts playback straight away (resuming, or the next episode of a series); **More Info** opens the details page.
-- A details line (rating, year, age rating, runtime or seasons, genres), optional background trailers with a mute button, and a slow zoom on backdrops.
+- A details line (rating, year, age rating, runtime or seasons, genres), optional background trailers with a mute button and volume slider, and a slow zoom on backdrops.
 - Text is fitted to the banner, so it never runs under the buttons. Heights can be set per device (desktop, phones and tablets, TVs), or to **Auto** to scale with the screen, including 4K.
 - Works with a TV remote: left and right move between the buttons and on to the next slide.
 

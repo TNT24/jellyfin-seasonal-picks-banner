@@ -469,6 +469,19 @@ const container = `
 
   .seasonalPicksBannerTrailerVisible .seasonalPicksBannerMute { display: inline-flex !important; }
 
+  /* Only with a mouse: phones and tablets use their own volume buttons (iOS ignores a page's). */
+  .seasonalPicksBannerVolume {
+    display: none;
+    width: 100px;
+    height: 24px;
+    padding: 0;
+    accent-color: #fff;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (min-width: 501px) {
+    .seasonalPicksBannerTrailerVisible .seasonalPicksBannerVolume { display: block; }
+  }
+
   .seasonalPicksBannerItemRating {
     display: inline-flex !important;
     align-items: center;
@@ -589,6 +602,23 @@ function saveTrailerSound(on) {
     try { localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off"); } catch { /* See above. */ }
 }
 
+// The volume (1-100) sound comes back at. Never 0: that's saved as "off" instead.
+const VOLUME_STORAGE_KEY = "seasonalPicksBanner-trailerVolume";
+let savedTrailerVolume = loadTrailerVolume();
+let trailerVolume = savedTrailerVolume; // Follows the slider while it's dragged.
+
+function loadTrailerVolume() {
+    try {
+        const volume = Math.round(Number(localStorage.getItem(VOLUME_STORAGE_KEY)));
+        return volume >= 1 && volume <= 100 ? volume : 100;
+    } catch { return 100; }
+}
+
+function saveTrailerVolume(volume) {
+    savedTrailerVolume = volume;
+    try { localStorage.setItem(VOLUME_STORAGE_KEY, String(volume)); } catch { /* See above. */ }
+}
+
 // Browsers block sound (and may pause the video) until the page has been clicked or a key pressed.
 function canPlaySound() {
     return navigator.userActivation ? navigator.userActivation.hasBeenActive : userHasInteracted;
@@ -640,6 +670,7 @@ const LOCALIZATION = {
     play: { en: "Play", fr: "Lecture", es: "Reproducir", de: "Abspielen", it: "Riproduci", pt: "Reproduzir", zh: "播放", ja: "再生", ru: "Смотреть" },
     moreInfo: { en: "More Info", fr: "Plus d'infos", es: "Más información", de: "Mehr Infos", it: "Altre info", pt: "Mais informações", zh: "更多信息", ja: "詳細情報", ru: "Подробнее" },
     mute: { en: "Mute", fr: "Couper le son", es: "Silenciar", de: "Stumm", it: "Disattiva audio", pt: "Silenciar", zh: "静音", ja: "ミュート", ru: "Выключить звук" },
+    volume: { en: "Volume", fr: "Volume", es: "Volumen", de: "Lautstärke", it: "Volume", pt: "Volume", zh: "音量", ja: "音量", ru: "Громкость" },
     unmute: { en: "Unmute", fr: "Activer le son", es: "Activar sonido", de: "Ton an", it: "Attiva audio", pt: "Ativar som", zh: "取消静音", ja: "ミュート解除", ru: "Включить звук" },
 };
 
@@ -810,6 +841,11 @@ function buildButtons(data, hasTrailer) {
                         class="seasonalPicksBannerMute paper-icon-button-light" title="${escapeHtml(getLocalizedString("unmute"))}">
                         <span class="material-icons volume_off" aria-hidden="true"></span>
                       </button>`);
+        // TVs: the remote has volume buttons, and its left/right moves between the banner's buttons.
+        if (!isTvLayout() && !isTvDevice()) {
+            const label = escapeHtml(getLocalizedString("volume"));
+            buttons.push(`<input type="range" min="0" max="100" step="1" value="0" class="seasonalPicksBannerVolume" title="${label}" aria-label="${label}"/>`);
+        }
     }
 
     return buttons.length ? `<div class="seasonalPicksBannerButtons">${buttons.join("")}</div>` : "";
@@ -1295,6 +1331,7 @@ function createTrailerController(containerElem, splide, data, itemsById) {
         if (source.kind === "local") {
             const video = document.createElement("video");
             video.muted = trailersMuted;
+            video.volume = trailerVolume / 100;
             video.playsInline = true;
             video.autoplay = true;
             video.preload = "auto";
@@ -1366,6 +1403,7 @@ function createTrailerController(containerElem, splide, data, itemsById) {
                     postToYouTube(iframe, "playVideo");
                 }
                 if (state === 1 && !current.started) {
+                    postToYouTube(iframe, "setVolume", [trailerVolume]);
                     if (!trailersMuted) postToYouTube(iframe, "unMute");
                     onStarted();
                 } else if (state === 0) {
@@ -1457,7 +1495,30 @@ function createTrailerController(containerElem, splide, data, itemsById) {
         }
     }
 
+    // From the slider. done: it was let go, so remember the result.
+    function setVolume(volume, done) {
+        if (volume > 0) {
+            applyVolume(volume);
+        }
+        if (trailersMuted !== (volume === 0)) setMuted(volume === 0);
+        else updateMuteButtons();
+        if (!done) return;
+        saveTrailerSound(volume > 0);
+        if (volume > 0) saveTrailerVolume(volume);
+        // Dragged down to 0: unmuting goes back to the volume from before.
+        else applyVolume(savedTrailerVolume);
+    }
+
+    function applyVolume(volume) {
+        trailerVolume = volume;
+        if ((current && current.media) instanceof HTMLVideoElement) current.media.volume = trailerVolume / 100;
+        if ((current && current.media) instanceof HTMLIFrameElement) postToYouTube(current.media, "setVolume", [trailerVolume]);
+    }
+
     function updateMuteButtons() {
+        containerElem.querySelectorAll(".seasonalPicksBannerVolume").forEach((slider) => {
+            slider.value = trailersMuted ? 0 : trailerVolume;
+        });
         containerElem.querySelectorAll(".seasonalPicksBannerMute").forEach((button) => {
             button.title = getLocalizedString(trailersMuted ? "unmute" : "mute");
             const icon = button.querySelector(".material-icons");
@@ -1474,6 +1535,7 @@ function createTrailerController(containerElem, splide, data, itemsById) {
             setMuted(!trailersMuted);
             saveTrailerSound(!trailersMuted);
         },
+        setVolume,
         pauseForInteraction,
         // Called when the home page may have been hidden or shown.
         refresh() {
@@ -1668,6 +1730,8 @@ async function setup() {
                     rewind: true,
                     interval: data.autoplayInterval,
                     pagination: false,
+                    // Dragging the volume slider mustn't drag the slides.
+                    noDrag: ".seasonalPicksBannerVolume",
                     arrows: !!data.showNavigationArrows,
                     // On TV, left/right is handled below so it doesn't fight Jellyfin's focus navigation.
                     keyboard: !tv,
@@ -1734,8 +1798,29 @@ async function setup() {
                     // Trailers aren't paused by pointing at or focusing the banner: they play on.
                 }
 
+                // Volume slider. It sits inside the slide's link, so its drags, clicks and arrow
+                // keys must not reach the link or the slider.
+                const isVolume = (el) => !!(el && el.classList && el.classList.contains("seasonalPicksBannerVolume"));
+                let volumePressed = false;
+                ["input", "change"].forEach((type) => list.addEventListener(type, (e) => {
+                    if (isVolume(e.target) && controller.trailers) controller.trailers.setVolume(Number(e.target.value), type === "change");
+                }));
+                list.addEventListener("pointerdown", (e) => { volumePressed = isVolume(e.target); });
+                list.addEventListener("dragstart", (e) => { if (volumePressed) e.preventDefault(); });
+                list.addEventListener("keydown", (e) => {
+                    volumePressed = false;
+                    if (isVolume(e.target) && e.key !== "Tab" && e.key !== "Escape") e.stopPropagation();
+                });
+
                 // One delegated handler for the slide link and its buttons.
                 list.addEventListener("click", (e) => {
+                    // Also when the volume slider was let go outside itself: that click lands on the link.
+                    if (volumePressed || isVolume(e.target)) {
+                        volumePressed = false;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
                     const slide = e.target.closest(".seasonalPicksBannerItemBanner");
                     if (!slide) return;
                     const item = itemsById.get(slide.getAttribute("data-ec-id"));
