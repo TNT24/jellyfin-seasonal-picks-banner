@@ -154,9 +154,9 @@ const container = `
   /* The "Slow zoom on backdrops" setting decides this, not the device's reduced-motion
      preference (on Windows that's just "Animation effects" off). */
 
-  /* Content is a column: title, details, overview, then buttons pinned to the
-     bottom. Nothing is absolutely positioned, so text can't run under the buttons;
-     fitSlideContent() trims content if it doesn't fit. */
+  /* Content is a column: title, details and overview, centred in the room above the
+     buttons, which are pinned to the bottom. Nothing is absolutely positioned, so text
+     can't run under the buttons; fitSlideContent() trims content if it doesn't fit. */
   .seasonalPicksBannerItemBanner .seasonalPicksBannerContent {
     position: relative;
     z-index: 2;
@@ -212,12 +212,24 @@ const container = `
   /* ===== Content ===== */
   .seasonalPicksBannerItemLogo {
     display: block;
+    /* Wider for wide, thin logos: see sizeLogo(). */
     max-width: 300px;
+    max-width: var(--seasonalPicksBannerLogoWidth, 300px);
     max-height: calc(50% - 45px);
+    margin: 0.4em 0 1em;
     filter: drop-shadow(0 2px 12px rgba(0,0,0,0.6));
   }
 
   .seasonalPicksBannerContent > * { flex-shrink: 0; }
+
+  /* Shares the spare room with the buttons' auto margin: half above the text, half below.
+     Auto margins rather than justify-content: overflow then goes downwards, where
+     fitSlideContent() can detect it. */
+  .seasonalPicksBannerContent::before {
+    content: "";
+    flex: none;
+    margin-top: auto;
+  }
 
   /* Keep clear of the arrow buttons in the top-right corner; at most 2 lines. */
   .seasonalPicksBannerItemTitle {
@@ -253,7 +265,7 @@ const container = `
   .seasonalPicksBannerFit-5 .seasonalPicksBannerMetaGenres,
   .seasonalPicksBannerFit-6 .seasonalPicksBannerMetaGenres { display: none; }
   .seasonalPicksBannerFit-5 .seasonalPicksBannerItemLogo,
-  .seasonalPicksBannerFit-6 .seasonalPicksBannerItemLogo { max-height: 60px; }
+  .seasonalPicksBannerFit-6 .seasonalPicksBannerItemLogo { max-height: 60px; margin: 0 0 0.3em; }
   .seasonalPicksBannerFit-5 .seasonalPicksBannerItemTitle,
   .seasonalPicksBannerFit-6 .seasonalPicksBannerItemTitle { -webkit-line-clamp: 1; line-clamp: 1; font-size: 1.4em; }
   .seasonalPicksBannerFit-6 .seasonalPicksBannerMeta { display: none; }
@@ -387,13 +399,24 @@ const container = `
     line-clamp: 3;
     overflow: hidden;
     text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-    transition: opacity 0.6s ease;
+    max-height: 4.5em; /* 3 lines; a set height so it can be animated. */
+    transition: opacity 0.6s ease, max-height 0.6s ease, margin-top 0.6s ease;
   }
 
-  /* Like Netflix, let the trailer take over after a few seconds. */
+  /* Like Netflix, let the trailer take over after a few seconds: the overview fades,
+     then gives up its space so the title and details settle in the middle again. */
   .seasonalPicksBannerTrailerVisible .seasonalPicksBannerItemOverview {
     opacity: 0;
-    transition: opacity 1s ease 6s;
+    max-height: 0;
+    margin-top: 0;
+    transition: opacity 1s ease 6s, max-height 0.8s ease 7s, margin-top 0.8s ease 7s;
+  }
+
+  /* fitSlideContent() measures with the overview at full size, also during a trailer. */
+  .seasonalPicksBannerMeasuring .seasonalPicksBannerItemOverview {
+    max-height: 4.5em;
+    margin-top: 0.75em;
+    transition: none;
   }
 
   .layout-tv .seasonalPicksBannerItemOverview {
@@ -407,7 +430,7 @@ const container = `
     flex-wrap: nowrap;
     align-items: center;
     margin-top: auto;
-    padding-top: 0.8em;
+    padding-top: 1.2em;
   }
 
   /* TV: the remote drives the slider, so hide the mouse controls, and make
@@ -511,15 +534,6 @@ const container = `
     );
   }
 
-  /* Auto margins centre the content vertically but, unlike justify-content,
-     any overflow goes downwards where fitSlideContent() can detect it. */
-  .seasonalPicksBannerHeroMode .seasonalPicksBannerContent > :first-child { margin-top: auto; }
-  .seasonalPicksBannerHeroMode .seasonalPicksBannerButtons {
-    margin-top: 0;
-    margin-bottom: auto;
-    padding-top: 1.2em;
-  }
-
   .seasonalPicksBannerHeroMode .seasonalPicksBannerItemBanner .seasonalPicksBannerBackdrop::after {
     content: "";
     position: absolute;
@@ -557,6 +571,28 @@ const initializingContainers = new WeakSet();
 const initializedContainers = new WeakSet();
 const sliderControllers = new Set();
 let trailersMuted = true;
+
+/* ===== Trailer sound, remembered on this device ===== */
+const SOUND_STORAGE_KEY = "seasonalPicksBanner-trailerSound";
+let trailerSoundWanted = loadTrailerSound();
+let userHasInteracted = false;
+["pointerdown", "mousedown", "touchend", "keydown"].forEach((type) =>
+    window.addEventListener(type, () => { userHasInteracted = true; }, { capture: true, passive: true }));
+
+// Storage can be unavailable (private windows, some TV apps): the choice then lasts until a reload.
+function loadTrailerSound() {
+    try { return localStorage.getItem(SOUND_STORAGE_KEY) === "on"; } catch { return false; }
+}
+
+function saveTrailerSound(on) {
+    trailerSoundWanted = on;
+    try { localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off"); } catch { /* See above. */ }
+}
+
+// Browsers block sound (and may pause the video) until the page has been clicked or a key pressed.
+function canPlaySound() {
+    return navigator.userActivation ? navigator.userActivation.hasBeenActive : userHasInteracted;
+}
 
 /* ===== Utils ===== */
 function shuffle(input) {
@@ -739,7 +775,7 @@ function buildMeta(item, data) {
 
 function buildLogoOrTitle(item, reduceImageSizes) {
     if (!item.hasLogo) return `<h1 class="seasonalPicksBannerItemTitle">${escapeHtml(item.name)}</h1>`;
-    const logoSize = reduceImageSizes ? "?width=300" : "";
+    const logoSize = reduceImageSizes ? `?width=${LOGO_MAX_WIDTH}` : "";
     return `<img class="seasonalPicksBannerItemLogo" src="../Items/${encodeURIComponent(item.id)}/Images/Logo/0${logoSize}" alt="${escapeHtml(item.name)}"/>`;
 }
 
@@ -785,6 +821,19 @@ function buildBannerSizeParam(reduceImageSizes) {
     return `?width=${w}`;
 }
 
+/* ===== Logo size ===== */
+const LOGO_MIN_WIDTH = 300;
+const LOGO_MAX_WIDTH = 440;
+const LOGO_AREA = 31500; // 300 x 105, a typical logo.
+
+// Give wide, thin logos more width, so they look about as big as the others.
+function sizeLogo(img) {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const width = Math.sqrt(LOGO_AREA * img.naturalWidth / img.naturalHeight);
+    const clamped = Math.round(Math.min(LOGO_MAX_WIDTH, Math.max(LOGO_MIN_WIDTH, width)));
+    img.style.setProperty("--seasonalPicksBannerLogoWidth", `${clamped}px`);
+}
+
 /* ===== Fit text to the banner ===== */
 const FIT_LEVELS = 6;
 
@@ -794,10 +843,12 @@ function fitSlideContent(content) {
     for (let level = 1; level <= FIT_LEVELS; level++) content.classList.remove(`seasonalPicksBannerFit-${level}`);
     if (!content.clientHeight) return; // Not laid out (e.g. page hidden); refit later.
 
+    content.classList.add("seasonalPicksBannerMeasuring");
     for (let level = 1; level <= FIT_LEVELS && content.scrollHeight > content.clientHeight + 1; level++) {
         if (level > 1) content.classList.remove(`seasonalPicksBannerFit-${level - 1}`);
         content.classList.add(`seasonalPicksBannerFit-${level}`);
     }
+    content.classList.remove("seasonalPicksBannerMeasuring");
 }
 
 function fitAllSlides(containerElem) {
@@ -1218,6 +1269,10 @@ function createTrailerController(containerElem, splide, data, itemsById) {
             return;
         }
 
+        // Without a mute button there'd be no way to turn remembered sound off again.
+        trailersMuted = !(trailerSoundWanted && data.showMuteButton !== false && canPlaySound());
+        updateMuteButtons();
+
         if (source.kind === "local") {
             const video = document.createElement("video");
             video.muted = trailersMuted;
@@ -1235,7 +1290,8 @@ function createTrailerController(containerElem, splide, data, itemsById) {
             video.src = source.url;
             current.media = video;
             current.wrapper.appendChild(video);
-            // Unmuted autoplay can be blocked by the browser; fall back to muted.
+            // Unmuted autoplay can be blocked by the browser; fall back to muted
+            // (for this trailer only: the remembered choice stays).
             playSafely(video).catch(() => {
                 if ((current && current.media) !== video || video.muted) return;
                 video.muted = true;
@@ -1395,7 +1451,10 @@ function createTrailerController(containerElem, splide, data, itemsById) {
     return {
         schedule,
         stop,
-        toggleMute: () => setMuted(!trailersMuted),
+        toggleMute: () => {
+            setMuted(!trailersMuted);
+            saveTrailerSound(!trailersMuted);
+        },
         pauseForInteraction,
         // Called when the home page may have been hidden or shown.
         refresh() {
@@ -1766,7 +1825,10 @@ async function setup() {
                 // Refit text whenever the banner size or its images change.
                 splide.on(["mounted", "resized"], () => fitAllSlides(containerElem));
                 list.addEventListener("load", (e) => {
-                    if (e.target.classList && e.target.classList.contains("seasonalPicksBannerItemLogo")) fitSlideContent(e.target.closest(".seasonalPicksBannerContent"));
+                    if (e.target.classList && e.target.classList.contains("seasonalPicksBannerItemLogo")) {
+                        sizeLogo(e.target);
+                        fitSlideContent(e.target.closest(".seasonalPicksBannerContent"));
+                    }
                 }, true);
                 if (window.ResizeObserver) {
                     let fitFrame = 0;
