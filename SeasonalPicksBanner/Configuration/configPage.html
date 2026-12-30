@@ -705,7 +705,8 @@
                             for (var item of data.Items) {
                                 if (libraryTypes.includes(item.CollectionType)) {
                                     var checked = config.FilteredLibraries.includes(item.Id) ? 'checked' : '';
-                                    var checkboxItem = '<label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-id="'+item.Id+'" '+checked+'><span class="checkboxLabel">'+item.Name+'</span></label>';
+                                    var checkboxItem = $('<label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-id="'+item.Id+'" '+checked+'><span class="checkboxLabel"></span></label>');
+                                    checkboxItem.find('.checkboxLabel').text(item.Name);
                                     $('#LibraryList').append(checkboxItem);
 
                                 } else if (item.CollectionType == 'boxsets') {
